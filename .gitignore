@@ -1,0 +1,23 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# 화면
+node_modules/
+.next/
+
+# 올린 사진과 만든 PDF
+storage/
+
+# 도구
+.DS_Store
+.idea/
+.vscode/

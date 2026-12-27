@@ -1,6 +1,6 @@
 name: "👾 Fix"
 description: "버그 제보"
-labels: ["Fix"]
+labels: ["👾 Fix"]
 body:
   - type: textarea
     id: bug-description

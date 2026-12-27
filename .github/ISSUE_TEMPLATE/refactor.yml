@@ -1,6 +1,6 @@
 name: "🛠️ Refactor"
 description: "코드 리팩토링"
-labels: ["Refactor"]
+labels: ["🛠️ Refactor"]
 body:
   - type: textarea
     id: current-status

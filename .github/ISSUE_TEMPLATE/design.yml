@@ -1,6 +1,6 @@
 name: "🎨 Design"
 description: "디자인 요소 반영"
-labels: ["Design"]
+labels: ["🎨 Design"]
 body:
   - type: textarea
     id: overview

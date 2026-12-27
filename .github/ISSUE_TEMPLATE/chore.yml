@@ -1,6 +1,6 @@
 name: "⚙️ Chore"
 description: "개발 환경 세팅."
-labels: ["Chore"]
+labels: ["⚙️ Chore"]
 body:
   - type: textarea
     id: description

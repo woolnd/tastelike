@@ -1,6 +1,6 @@
 name: "🌎 Deploy"
 description: "배포 관련"
-labels: ["Deploy"]
+labels: ["🌎 Deploy"]
 body:
   - type: input
     id: version

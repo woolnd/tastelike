@@ -17,7 +17,7 @@ class MenuState(TypedDict, total=False):
     job_id: str  # 작업 번호
     store_id: str  # 가게 번호
     menu_board_id: str  # 메뉴판 번호
-    image_path: str  # 올린 메뉴판 사진의 위치
+    image_paths: list[str]  # 올린 메뉴판 사진들의 위치. 최대 5장
     menu_items: list[MenuItem]  # 한국어 메뉴 목록
     ingredient_questions: list[IngredientQuestion]  # 사장님께 물을 재료 질문
     waiting_for: str | None  # 사장님의 어떤 확인을 기다리는지. 없으면 None

@@ -1,7 +1,7 @@
 [project]
 name = "matpuri"
 version = "0.1.0"
-description = "메뉴판 사진 한 장으로 외국인 손님용 메뉴판을 만드는 서비스"
+description = "메뉴판 사진으로 외국인 손님용 메뉴판을 만드는 서비스"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

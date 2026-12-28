@@ -1,0 +1,2 @@
+# 모델 이름과 실제 모델의 주소를 잇는 파일이다.
+# menu-model → vLLM, api-model → OpenAI 흐름이다.

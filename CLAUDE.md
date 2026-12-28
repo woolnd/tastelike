@@ -42,7 +42,7 @@ Python을 고치면 `pytest`, `ruff check`, `ruff format`을, 화면을 고치�
 - 클래스 설명과 주석은 짧고 자연스러운 한국어로 쓴다.
 - 이름은 줄이지 않고 뜻이 보이게 짓는다.
 - MCP는 2 버전이다. 예전 예제의 `FastMCP` 대신 `MCPServer`를 쓴다.
-- AI 모델은 실제 모델 이름이 아니라 `menu-model`, `food-knowledge-model`로 부른다.
+- AI 모델은 실제 모델 이름이 아니라 `menu-model`(사진 읽기, 재료 질문, 한국어 설명, 디자인), `api-model`(나라별 설명, 리뷰)로 부른다.
 
 ## Git
 

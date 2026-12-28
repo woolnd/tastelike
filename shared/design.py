@@ -10,4 +10,4 @@ class DesignPlan(BaseModel):
     template_name: str  # 배치 틀 이름
     font_name: str  # 글씨체 이름
     colors: list[str]  # 사용할 색 목록
-    background_prompt: str = ""  # 배경 그림 주문서. 디자인을 고른 다음 단계에서 채운다
+    background_prompt: str = ""  # 배경 그림을 그릴 AI에게 줄 주문서. 디자인을 고를 때 함께 채운다

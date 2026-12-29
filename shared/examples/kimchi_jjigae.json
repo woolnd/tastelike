@@ -12,8 +12,8 @@
       { "name": "두부", "is_confirmed": true },
       { "name": "새우젓", "is_confirmed": true }
     ],
-    "allergens": ["돼지고기", "대두", "새우"],
-    "unconfirmed_allergens": ["생선"],
+    "allergens": ["돼지고기", "대두", "새우", "생선"],
+    "unconfirmed_allergens": [],
     "meat_and_seafood": ["돼지고기", "해산물"],
     "vegetarian_type": "none",
     "is_raw": false,

@@ -64,19 +64,31 @@ def generate_from_image(model_name: str, prompt: str, image: Image.Image) -> str
     return answer
 
 
-def generate_json(model_name: str, prompt: str, output_schema: dict) -> dict:
+def generate_json(
+    model_name: str, prompt: str, output_schema: dict, use_web_search: bool = False
+) -> dict:
     """정해진 형식의 답을 받는다. 형식이 틀리면 한 번 더 시킨다."""
     for _ in range(2):
-        response = create_client().chat.completions.create(
-            model=model_name,
-            messages=[{"role": "user", "content": prompt}],
-            response_format={
-                "type": "json_schema",
-                "json_schema": {"name": "answer", "schema": output_schema},
-            },
-        )
+        if use_web_search:
+            response = create_client().responses.create(
+                model=model_name,
+                input=prompt,
+                tools=[{"type": "web_search"}],
+                text={"format": {"type": "json_schema", "name": "answer", "schema": output_schema}},
+            )
+            answer_text = response.output_text
+        else:
+            response = create_client().chat.completions.create(
+                model=model_name,
+                messages=[{"role": "user", "content": prompt}],
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {"name": "answer", "schema": output_schema},
+                },
+            )
+            answer_text = response.choices[0].message.content
         try:
-            answer = json.loads(response.choices[0].message.content or "")
+            answer = json.loads(answer_text or "")
             validate(answer, output_schema)
             return answer
         except (json.JSONDecodeError, ValidationError) as error:

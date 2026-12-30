@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    metadata:
+      labels:
+        app: vllm
+    spec:
+      runtimeClassName: nvidia  # 1단계에서 만든 NVIDIA 런타임 지정
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:latest
+          args:
+            - "--model"
+            - "google/gemma-4-E4B-it"      # ← 실제 HF 모델 ID 확인 후 수정
+            - "--enable-sleep-mode"        # Sleep Mode 활성화
+            - "--gpu-memory-utilization"
+            - "0.85"                       # 23GB 중 약 19.5GB까지만 사용
+            - "--max-model-len"
+            - "4096"                       # 초기 테스트용 컨텍스트 길이 제한
+          env:
+            - name: VLLM_SERVER_DEV_MODE
+              value: "1"                   # /sleep, /wake_up API 개방용
+            - name: HUGGING_FACE_HUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-secret
+                  key: HF_TOKEN
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              memory: "2Gi"
+              nvidia.com/gpu: 1
+            limits:
+              memory: "8Gi"                # 실측을 위해 임시로 넉넉히 설정
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - name: hf-cache
+              mountPath: /root/.cache/huggingface
+      volumes:
+        # 모델 파일을 VM 디스크에 캐싱해 재시작 시 다시 받지 않게 함
+        - name: hf-cache
+          hostPath:
+            path: /var/lib/matpuri/hf-cache
+            type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-service
+spec:
+  selector:
+    app: vllm
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000

@@ -75,6 +75,10 @@ export function useMenuStore() {
   return useSyncExternalStore(subscribe, readStore, () => null);
 }
 
+// 진짜 AI가 일하는 것처럼 잠깐 기다린다. 백엔드를 연결하면 getJob으로 바꾼다
+const waitForFakeJob = (milliseconds: number) =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds));
+
 const createId = () => crypto.randomUUID();
 
 function createMenuItem(name: string, price: number | null): MenuItem {
@@ -105,6 +109,11 @@ export function hasUnansweredQuestion({ questions }: MenuStore) {
   return questions.some((question) => question.answer === null);
 }
 
+// 재료를 아직 분석하지 않은 메뉴가 있는지
+export function needsAnalysis({ is_analyzing, menu_items }: MenuStore) {
+  return !is_analyzing && menu_items.some((item) => !item.is_confirmed);
+}
+
 // 나라 설명까지 확인한 메뉴만 손님에게 보인다
 export function listCustomerMenu({ menu_items, country_menu_items }: MenuStore, countryCode: string) {
   return menu_items.flatMap((item) => {
@@ -127,7 +136,8 @@ export function updateStore(change: Partial<Pick<MenuStore, "store_name" | "mood
   changeStore(change);
 }
 
-export function uploadMenuBoard(imageUrls: string[]) {
+export async function uploadMenuBoard(imageUrls: string[]) {
+  await waitForFakeJob(3600);
   changeStore({
     image_urls: imageUrls,
     menu_items: MOCK_DISHES.map((dish) => createMenuItem(dish.name, dish.price)),
@@ -163,9 +173,10 @@ export function deleteMenuItem(menuItemId: string) {
 }
 
 // 아직 확정하지 않은 메뉴만 분석한다. 이미 분석했으면 답을 그대로 둔다
-export function confirmMenuAndPrices() {
-  const { menu_items, is_analyzing } = readStore();
-  if (is_analyzing || menu_items.every((item) => item.is_confirmed)) return;
+export async function confirmMenuAndPrices() {
+  if (!needsAnalysis(readStore())) return;
+  await waitForFakeJob(2600);
+  const { menu_items } = readStore();
 
   const questions: IngredientQuestion[] = [];
   const analyzedItems = menu_items.map((item) => {
@@ -289,9 +300,13 @@ function writeCountryDescription(
   };
 }
 
-export function createCountryMenu(countryCode: string, languageCode: string) {
+export async function createCountryMenu(countryCode: string, languageCode: string) {
+  const isMade = () =>
+    readStore().country_menu_items.some((item) => item.country_code === countryCode);
+  if (isMade()) return;
+  await waitForFakeJob(1800);
+  if (isMade()) return;
   const { menu_items, country_menu_items } = readStore();
-  if (country_menu_items.some((item) => item.country_code === countryCode)) return;
   changeStore({
     country_menu_items: [
       ...country_menu_items,

@@ -4,13 +4,16 @@
 
 import { Flame, Info, Leaf } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { PageSkeleton } from "@/components/skeleton";
 import {
   badgeStyle,
   cardStyle,
   ChoiceButton,
   inputStyle,
+  pageStyle,
   Photo,
   primaryButtonStyle,
+  titleStyle,
 } from "@/components/ui";
 import { COUNTRIES } from "@/library/countries";
 import { CUSTOMER_TEXT } from "@/library/customer_text";
@@ -27,7 +30,7 @@ export default function CustomerMenuPage() {
   const [reviewItemId, setReviewItemId] = useState("");
   const [reviewText, setReviewText] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
-  if (!store) return null;
+  if (!store) return <PageSkeleton />;
 
   const text = CUSTOMER_TEXT.en;
   const countries = COUNTRIES.filter(
@@ -63,10 +66,10 @@ export default function CustomerMenuPage() {
   return (
     <div
       lang={country.language_code}
-      className="mx-auto flex min-h-screen max-w-[480px] flex-col gap-6 px-4 py-6"
+      className={`${pageStyle} pb-10`}
     >
-      <header className="flex flex-col gap-4 border-b border-outline pb-4">
-        <h1 className="text-2xl font-bold">{store.store_name || text.menu}</h1>
+      <header className="flex flex-col gap-4">
+        <h1 className={titleStyle}>{store.store_name || text.menu}</h1>
         <nav aria-label="Language" className="flex flex-wrap gap-2">
           {countries.map(({ country_code, button_name }) => (
             <ChoiceButton
@@ -78,14 +81,14 @@ export default function CustomerMenuPage() {
             </ChoiceButton>
           ))}
         </nav>
-        <p className="flex items-start gap-2 rounded-xl border border-outline bg-surface-container-low p-4 text-sm">
+        <p className="flex items-start gap-2 rounded-2xl bg-primary-soft p-4 text-sm">
           <Info className="size-5 shrink-0" aria-hidden="true" />
           {text.allergyNotice}
         </p>
       </header>
 
       <main className="flex flex-col gap-4">
-        <h2 className="text-lg font-bold">{text.menu}</h2>
+        <h2 className="text-xl font-extrabold">{text.menu}</h2>
         {menu.map(({ item, countryItem }) => (
           <article key={item.menu_item_id} className={cardStyle}>
             {item.photo_url && <Photo url={item.photo_url} description={countryItem.name} />}
@@ -100,7 +103,7 @@ export default function CustomerMenuPage() {
                 {item.price === null ? text.askPrice : `₩${item.price.toLocaleString("en-US")}`}
               </p>
             </div>
-            <div className="flex flex-col gap-2 rounded-xl border border-outline bg-surface-container-low p-4">
+            <div className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
               {countryItem.similar_food && (
                 <p className="font-bold">
                   {text.similarTo}: {countryItem.similar_food}
@@ -121,7 +124,7 @@ export default function CustomerMenuPage() {
             </dl>
             <div className="flex flex-wrap gap-2">
               {item.spicy_level !== null && (
-                <span className={`${badgeStyle} bg-surface-container-low`}>
+                <span className={`${badgeStyle} bg-surface`}>
                   <Flame className="size-4" aria-hidden="true" />
                   {text.spicyLevels[item.spicy_level]}
                 </span>
@@ -140,8 +143,8 @@ export default function CustomerMenuPage() {
         ))}
       </main>
 
-      <section className="flex flex-col gap-4 border-t border-outline pt-6">
-        <h2 className="text-lg font-bold">
+      <section className="flex flex-col gap-4 pt-4">
+        <h2 className="text-xl font-extrabold">
           {text.reviews} ({reviews.length})
         </h2>
         {reviews.length === 0 && <p className="text-sm">{text.noReviews}</p>}
@@ -181,7 +184,7 @@ export default function CustomerMenuPage() {
             {text.submitReview}
           </button>
           {isSubmitted && (
-            <p role="status" className="rounded-xl bg-confirmed p-4 text-sm text-on-confirmed">
+            <p role="status" className="rounded-2xl bg-confirmed p-4 text-sm text-on-confirmed">
               {text.reviewSubmitted}
             </p>
           )}

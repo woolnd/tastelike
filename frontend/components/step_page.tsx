@@ -1,11 +1,14 @@
 // 사장님이 메뉴판을 만드는 다섯 단계 화면의 공통 틀이다.
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { primaryButtonStyle, secondaryButtonStyle } from "./ui";
+import { bottomBarStyle, iconButtonStyle, pageStyle, primaryButtonStyle, titleStyle } from "./ui";
+
+const STEP_COUNT = 5;
 
 type StepPageProps = {
   title: string;
+  description?: string;
   step: number;
   backHref: string;
   blockedReason?: string | false; // 앞 단계를 마치지 않고 들어왔을 때 보여 줄 안내
@@ -13,31 +16,50 @@ type StepPageProps = {
   children: ReactNode;
 };
 
-export function StepPage({ title, step, backHref, blockedReason, footer, children }: StepPageProps) {
+export function StepPage(props: StepPageProps) {
+  const { title, description, step, backHref, blockedReason, footer, children } = props;
   return (
-    <div className="mx-auto flex min-h-screen max-w-[480px] flex-col gap-6 px-4 py-6 print:max-w-none print:p-0">
-      <header className="flex items-center justify-between gap-4 border-b border-outline pb-4 print:hidden">
-        <div className="flex items-center gap-2">
-          <Link href={backHref} aria-label="이전으로" className={`${secondaryButtonStyle} min-w-12 px-0`}>
-            <ArrowLeft className="size-5" aria-hidden="true" />
-          </Link>
-          <h1 className="text-2xl font-bold">{title}</h1>
+    <div className={`${pageStyle} print:max-w-none print:p-0`}>
+      <header className="flex items-center gap-2 print:hidden">
+        <Link href={backHref} aria-label="이전 화면으로" className={iconButtonStyle}>
+          <ChevronLeft className="size-7" aria-hidden="true" />
+        </Link>
+        <div
+          role="progressbar"
+          aria-label="메뉴판 만들기 단계"
+          aria-valuemin={0}
+          aria-valuemax={STEP_COUNT}
+          aria-valuenow={step}
+          className="h-2 flex-1 overflow-hidden rounded-full bg-surface-high"
+        >
+          <div
+            className="h-full rounded-full bg-primary"
+            style={{ width: `${(step / STEP_COUNT) * 100}%` }}
+          />
         </div>
-        <span className="whitespace-nowrap rounded-xl bg-primary-soft px-3 py-2 text-sm font-medium">
-          {step} / 5 단계
+        <span className="text-sm font-semibold tabular-nums text-on-surface-variant">
+          {step}/{STEP_COUNT}
         </span>
       </header>
       {blockedReason ? (
-        <main className="flex flex-col gap-4">
-          <p>{blockedReason}</p>
-          <Link href="/owner" className={primaryButtonStyle}>
-            내 메뉴판으로
-          </Link>
-        </main>
+        <>
+          <h1 className={titleStyle}>{blockedReason}</h1>
+          <div className={bottomBarStyle}>
+            <Link href="/owner" className={primaryButtonStyle}>
+              내 메뉴판으로
+            </Link>
+          </div>
+        </>
       ) : (
         <>
-          <main className="flex flex-1 flex-col gap-6">{children}</main>
-          <footer className="flex flex-col gap-2 border-t border-outline pt-4 print:hidden">{footer}</footer>
+          <div className="animate-rise print:hidden">
+            <h1 className={titleStyle}>{title}</h1>
+            {description && <p className="mt-2 text-on-surface-variant">{description}</p>}
+          </div>
+          <main className="flex flex-1 animate-rise flex-col gap-5 [animation-delay:80ms]">
+            {children}
+          </main>
+          <footer className={`${bottomBarStyle} print:hidden`}>{footer}</footer>
         </>
       )}
     </div>

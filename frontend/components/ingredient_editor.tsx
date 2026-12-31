@@ -80,7 +80,7 @@ export function IngredientEditor({ item }: { item: MenuItem }) {
         </button>
       </form>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl border border-outline bg-surface-container-low p-4 text-sm">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl bg-surface p-4 text-sm">
         {[
           { title: "고기·해산물", names: meatAndSeafood },
           { title: "달걀·우유·꿀", names: eggMilkHoney },
@@ -96,7 +96,7 @@ export function IngredientEditor({ item }: { item: MenuItem }) {
           ))}
       </dl>
       {meatAndSeafood.length === 0 && (
-        <p className="break-keep rounded-xl bg-unconfirmed px-4 py-3 text-sm text-on-unconfirmed">
+        <p className="rounded-2xl bg-unconfirmed px-4 py-3 text-sm text-on-unconfirmed">
           육수, 액젓, 젓갈도 없나요? 있으면 아래에서 골라 주세요.
         </p>
       )}
@@ -106,7 +106,7 @@ export function IngredientEditor({ item }: { item: MenuItem }) {
           알레르기와 고기·해산물 고치기
         </summary>
         {isChanged && (
-          <p role="status" className="mb-3 rounded-xl bg-unconfirmed px-4 py-3 text-sm text-on-unconfirmed">
+          <p role="status" className="mb-3 rounded-2xl bg-unconfirmed px-4 py-3 text-sm text-on-unconfirmed">
             재료가 바뀌었어요. 알레르기도 확인해 주세요.
           </p>
         )}

@@ -2,8 +2,11 @@
 // 메뉴와 가격 고치기 → 확인 → 재료 확인 화면 흐름이다.
 "use client";
 
-import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { startTransition, useState } from "react";
+import { LoadingScreen } from "@/components/loading_screen";
+import { PageSkeleton } from "@/components/skeleton";
 import { StepPage } from "@/components/step_page";
 import {
   badgeStyle,
@@ -17,27 +20,38 @@ import {
   addMenuItem,
   confirmMenuAndPrices,
   deleteMenuItem,
+  needsAnalysis,
   updateMenuItem,
   useMenuStore,
 } from "@/library/menu_store";
 
+const LOADING_MESSAGES = ["재료를 살펴보고 있어요", "여쭤볼 것을 고르고 있어요"];
+
 export default function MenuCheckPage() {
   const store = useMenuStore();
   const router = useRouter();
-  if (!store) return null;
+  const [isLoading, setIsLoading] = useState(false);
+  if (!store) return <PageSkeleton />;
+
+  if (isLoading) return <LoadingScreen messages={LOADING_MESSAGES} />;
 
   const items = store.menu_items;
   const wasConfirmed = items.some((item) => item.is_confirmed);
   const hasEmptyName = items.some((item) => !item.name.trim());
 
-  function goNext() {
-    confirmMenuAndPrices();
-    router.push("/owner/ingredients");
+  async function goNext() {
+    if (store && needsAnalysis(store)) setIsLoading(true);
+    await confirmMenuAndPrices();
+    startTransition(() => {
+      router.push("/owner/ingredients");
+      setIsLoading(false);
+    });
   }
 
   return (
     <StepPage
-      title="메뉴 확인"
+      title="이 메뉴가 맞나요?"
+      description="틀린 이름과 가격을 고쳐 주세요."
       step={1}
       backHref="/owner"
       blockedReason={store.image_urls.length === 0 && "메뉴판 사진을 먼저 올려 주세요."}
@@ -46,7 +60,6 @@ export default function MenuCheckPage() {
           {hasEmptyName && <p className="text-sm text-on-error">메뉴 이름을 모두 적어 주세요.</p>}
           <PrimaryButton disabled={items.length === 0 || hasEmptyName} onClick={goNext}>
             다음
-            <ArrowRight className="size-5" aria-hidden="true" />
           </PrimaryButton>
         </>
       }
@@ -75,7 +88,7 @@ export default function MenuCheckPage() {
       {items.map((item) => (
         <article
           key={item.menu_item_id}
-          className={`${cardStyle} ${item.price === null ? "outline-2 outline-on-error" : ""}`}
+          className={`${cardStyle} ${item.price === null ? "ring-2 ring-on-error" : ""}`}
         >
           {wasConfirmed && !item.is_confirmed && (
             <span className={`${badgeStyle} w-fit bg-unconfirmed text-on-unconfirmed`}>확정 전</span>

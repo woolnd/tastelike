@@ -26,7 +26,7 @@ class MenuItem(BaseModel):
     unconfirmed_allergens: list[str] = []  # 사장님 답을 아직 못 들은 알레르기
     meat_and_seafood: list[str] | None = None  # 고기·해산물 종류. 없으면 빈 목록, None은 모름
     vegetarian_type: Literal["vegan", "vegetarian", "none"] | None = (
-        None  # 채식 종류. none은 채식 아님, None은 모름
+        None  # 채식 종류. 확정할 때 코드가 재료를 보고 정한다. none은 채식 아님, None은 모름
     )
     is_raw: bool | None = None  # 날것인지. None은 모름
     photo_url: str | None = None  # 음식 사진 주소. 없으면 None
@@ -34,11 +34,11 @@ class MenuItem(BaseModel):
 
 
 class IngredientQuestion(BaseModel):
-    """알레르기, 채식, 고기·해산물을 사장님께 묻는 질문"""
+    """알레르기와 고기·해산물을 사장님께 묻는 질문. 채식인지는 묻지 않는다"""
 
     question_id: str | None = None  # 질문 번호. 서버가 붙인다. 없으면 None
     menu_item_id: str  # 어느 메뉴의 질문인지
-    question_type: Literal["allergen", "vegetarian", "meat_and_seafood"]  # 질문 종류
-    subject: str  # 무엇을 묻는지. 예: 새우, 돼지고기, vegan
+    question_type: Literal["allergen", "meat_and_seafood"]  # 질문 종류
+    subject: str  # 무엇을 묻는지. 예: 새우, 돼지고기
     question_text: str  # 사장님께 보여줄 질문
     answer: Literal["yes", "no"] | None = None  # 사장님 답. 아직 못 들었으면 None
